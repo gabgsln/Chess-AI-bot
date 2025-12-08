@@ -3,16 +3,11 @@
 **Goal:** Build an intelligent system that analyzes chess games to:
 - Predict player **ELO**
 - Forecast **game outcomes**
-- Approximate a **dynamic evaluation bar**
-- Characterize **player style** (positional vs tactical)
-- Quantify **game complexity** and “human difficulty”
 
 This project uses real game data from the **Lichess** database and combines:
 - Classical machine learning (Random Forests, feature engineering)
 - Chess engine analysis (**Stockfish** via `python-chess`)
 - Custom metrics such as centipawn loss, blunders, and position volatility
-
----
 
 ## 📂 Project Overview
 
@@ -33,18 +28,15 @@ This project uses real game data from the **Lichess** database and combines:
 - Rating distribution for White and Black
 - Distribution of ELO difference (`elo_diff`)
 - Top 10 most played openings
-
-✅ **Winner Prediction (Classification)**
-- **Target:** Winner of the game (White = 1, Black = 0)
-- **Features:**
-  - Numeric: `white_rating`, `black_rating`, `elo_diff`
-  - Text: first *N* moves (e.g. first 25 plies) vectorized with `CountVectorizer`
-- **Model:** `RandomForestClassifier`
-- **Evaluation:**
-  - Accuracy, Precision, Recall, F1-score, ROC-AUC
-  - Confusion matrix & classification report
-  - Train vs Test accuracy for overfitting check
-
+**✅ Winner Prediction (Classification)**
+  -Target: Winner of the game (White = 1, Black = 0)
+  -Features:Numeric: white_rating, black_rating, elo_diff
+  -Text: first N moves (e.g. first 25 plies) vectorized with CountVectorizer
+  -Mathematical features: evaluation mean, volatility (std), improvement ratio, entropy of the evaluation curve
+  -Engine-based signals: mistake/blunder counts, evaluation drift (slope), positional complexity, etc.
+  -Model: RandomForestClassifier
+ - Evaluation:
+ -Accuracy, Precision, Recall, F1-score, ROC-AUCConfusion matrix & classification report
 ✅ **ELO Prediction (Regression)**
 Several models have been tested:
 
@@ -68,6 +60,11 @@ Several models have been tested:
    - Achieves significantly better **R²**, showing that:
      - Feature engineering is relevant
      - Stockfish-based metrics capture player strength well (especially centipawn loss & eval stability)
+4.   **Full-game PCA + Stockfish feature fusion**
+    -Applies PCA on the full sequence of move embeddings to compress each game into a small number of latent positional/style components.
+    -Combines these PCA components with Stockfish evaluation statistics (volatility, drift, error profile, entropy), creating a richer and more global representation of playing strength.
+    -Produces a model that captures both human decision structure and engine-evaluated stability, improving robustness on complex or non-theoretical games.
+
 
 ---
 
@@ -101,63 +98,6 @@ The dataset is a CSV extracted from Lichess with one row per game.
 > ⚠️ Note: For engine-based features, make sure the `moves` column format (SAN vs UCI) matches the parsing function used (`parse_san` or `push_uci`).
 
 ---
-
-## 🧠 Main Objectives (Roadmap)
-
-### 1. ELO Prediction
-- **Type:** Regression
-- **Goal:** Estimate a player's ELO based on:
-  - Opening choice
-  - Game length
-  - Time control
-  - Engine-based features (centipawn loss, blunders, eval stability)
-- **Current status:** Random Forest Regressor with promising R².
-
----
-
-### 2. Winner Prediction
-- **Type:** Classification
-- **Goal:** Predict if White or Black wins using the first N moves + ratings.
-- **Current status:** Working Random Forest Classifier with evaluation metrics.
-
----
-
-### 3. Dynamic Evaluation Bar (Human-Based)
-- **Type:** Sequence regression / time series
-- **Goal:** Approximate an evaluation bar (like Stockfish) using:
-  - Stockfish evals as “ground truth”
-  - A learned model to approximate evaluation from features
-- **Future work:**
-  - Model eval as a function of move index (regression per ply)
-  - Visualize evaluation over time for a given game
-
----
-
-### 4. Player Style Classification
-- **Type:** Clustering or classification
-- **Goal:** Characterize players as:
-  - **Positional** (Capablanca-like)
-  - **Tactical** (Morphy-like)
-- **Features (planned):**
-  - Average centipawn loss
-  - Number of tactical swings (high eval volatility)
-  - Frequency of sharp openings (Sicilian, King’s Gambit, etc.)
-  - Game complexity metrics
-
----
-
-### 5. Game Complexity & Human Difficulty Coefficient
-- **Goal:** Quantify how “difficult” a game is for a human:
-  - Entropy of positions
-  - Branching factor estimates
-  - Eval volatility
-- **Use case:** Adjust AI difficulty to simulate realistic human opponents for different rating brackets.
-
----
-
-## 🛠️ Installation
-
-### 1. Clone the repository
 
 ```bash
 git clone https://github.com/<your-username>/chess-ai-bot.git
