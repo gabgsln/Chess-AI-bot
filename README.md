@@ -1,4 +1,4 @@
-# ♟️ Chess AI Bot — Machine Learning Project
+# Chess Game Analysis
 
 **Goal:** Build an intelligent system that analyzes chess games to:
 - Predict player **ELO**
@@ -9,7 +9,11 @@ This project uses real game data from the **Lichess** database and combines:
 - Chess engine analysis (**Stockfish** via `python-chess`)
 - Custom metrics such as centipawn loss, blunders, and position volatility
 
-## 📂 Project Overview
+## Evaluation scope
+
+The notebooks explore rating estimation and game-outcome classification using Lichess game records and Stockfish features. Full-game duration and end-of-game engine statistics are available for retrospective analysis. For an early-game prediction, restrict features to the selected move cutoff and fit preprocessing only on the training split. For rating estimation, exclude any input derived from the target rating, including rating differences or averages that contain it.
+
+## Project overview
 
 ### Current Capabilities
 
@@ -57,13 +61,13 @@ Several models have been tested:
 
 3. **Combined model (metadata + Stockfish)**
    - Merges classical metadata with engine-based features
-   - Achieves significantly better **R²**, showing that:
+   - Explores whether combining both feature sets improves held-out R²:
      - Feature engineering is relevant
      - Stockfish-based metrics capture player strength well (especially centipawn loss & eval stability)
 4.   **Full-game PCA + Stockfish feature fusion**
     -Applies PCA on the full sequence of move embeddings to compress each game into a small number of latent positional/style components.
     -Combines these PCA components with Stockfish evaluation statistics (volatility, drift, error profile, entropy), creating a richer and more global representation of playing strength.
-    -Produces a model that captures both human decision structure and engine-evaluated stability, improving robustness on complex or non-theoretical games.
+    -Explores whether full-game style features and engine evaluations add complementary information.
 
 
 ---
@@ -100,5 +104,7 @@ The dataset is a CSV extracted from Lichess with one row per game.
 ---
 
 ```bash
-git clone https://github.com/<your-username>/chess-ai-bot.git
-cd chess-ai-bot
+git clone https://github.com/gabgsln/Chess-AI-bot.git
+cd Chess-AI-bot
+
+```
